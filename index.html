@@ -20,7 +20,8 @@ input,select{font:inherit;padding:8px;border-radius:6px;border:0}
 <p>Sweep the mouse down against the floor to push off, lift it back up, and repeat. Flick fast to jump. Hold a click on poles, pipes and wood to swing.</p>
 <p>The closet is through the doorway on your left: punch or touch a colour, then check the mirror.</p>
 <p>Your hand opens wider when something is in reach. Climb out through the window.</p>
-<p><select id="acc"></select> <input id="name" maxlength="16" placeholder="Username"></p>
+<p><select id="acc"></select> <input id="name" maxlength="16" placeholder="Username"> <input id="pass" type="password" maxlength="40" placeholder="Password"></p>
+<p id="rbl" hidden><label><input id="rb" type="checkbox"> Rainbow monkey</label></p>
 <p><input id="code" maxlength="24" placeholder="Lobby code"> <button id="join">Create or join</button> <button id="leave">Leave</button></p>
 <p id="status">Solo</p>
 <button id="play">Play</button>
@@ -37,11 +38,11 @@ R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
 document.body.prepend(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(90,1,.03,400);
 const lin=c=>new THREE.Color(c).convertSRGBToLinear();
-scene.background=lin('#a9c3da');scene.fog=new THREE.Fog(lin('#a9c3da'),50,200);
+scene.background=lin('#a9c3da');scene.fog=new THREE.Fog(lin('#a9c3da'),70,260);
 scene.add(new THREE.HemisphereLight(lin('#cfe2ff'),lin('#6b5a48'),.7));
 const sun=new THREE.DirectionalLight(lin('#ffe2b8'),1.6);
 sun.position.set(15,28,-22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
-Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,far:120});scene.add(sun);
+Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,far:120});scene.add(sun,sun.target);
 const lamp=new THREE.PointLight(lin('#ffc27a'),1.1,9);lamp.position.set(2,2.5,1);scene.add(lamp);
 
 // procedural surface textures, also used as bump maps
@@ -68,11 +69,11 @@ function box(x,y,z,w,h,d,m,solid=true){
 // island
 const grass=mat('#5f8a3e',''),rock=mat('#807a70','');
 function put(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
-put(new THREE.CylinderGeometry(54,60,1,56),grass,0,-.56,-16);
-solids.push({min:V(-38,-1.1,-54),max:V(38,-.05,22),mesh:{material:grass}});
+put(new THREE.CylinderGeometry(105,112,1,72),grass,0,-.56,-16);
+for(let z=-105;z<105;z+=7){const e=Math.max(Math.abs(z),Math.abs(z+7)),w=Math.sqrt(Math.max(0,105*105-e*e));if(w)solids.push({min:V(-w,-1.1,z-16),max:V(w,-.05,z-9),mesh:{material:grass}})}
 put(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:lin('#2c6f8f'),roughness:.18,metalness:.35}),0,-.8,0).rotation.x=-Math.PI/2;
-for(let i=0;i<90;i++){const a=i/90*6.283,d=54+Math.random()*3;put(new THREE.IcosahedronGeometry(1+Math.random()*1.8,1),rock,Math.cos(a)*d,-.6,-16+Math.sin(a)*d).scale.y=.6}
-box(0,-.5,-16,56,1,48,concrete);box(0,.01,-13,56,.02,8,asphalt,false);
+for(let i=0;i<180;i++){const a=i/180*6.283,d=105+Math.random()*3;put(new THREE.IcosahedronGeometry(1+Math.random()*1.8,1),rock,Math.cos(a)*d,-.6,-16+Math.sin(a)*d).scale.y=.6}
+box(0,-.5,-16,100,1,100,concrete);box(0,.01,-13,56,.02,8,asphalt,false);
 for(let x=-26;x<28;x+=4)box(x,.03,-13,2,.02,.15,plaster,false);
 const A0=scene.children.length,S0=solids.length;
 // apartment
@@ -119,6 +120,14 @@ for(let y=1.6;y<6;y+=1.7){box(-11.5,y,-27,3,.12,3,wood);[-13,-10].forEach(x=>box
 for(const x of[-13,5]){box(x,.5,-7.4,2,.12,.6,wood);box(x,.9,-7.1,2,.5,.1,wood);box(x+1.8,.5,-7.4,.6,1,.6,teal)}
 for(const[x,m]of[[-20,cloth],[1,teal],[19,plaster]]){box(x,.6,-10,3,.6,1.5,m);box(x-.2,1.15,-10,1.6,.55,1.4,glass);for(const i of[-1,1])for(const j of[-.75,.75])put(new THREE.CylinderGeometry(.36,.36,.25,18),metal,x+i,.36,-10+j).rotation.x=Math.PI/2}
 for(const[x,z]of[[-30,-4],[-31,-20],[-29,-36],[30,-6],[31,-22],[29,-37],[-14,13],[12,14],[0,-43],[-18,-44],[18,-43],[35,8],[-35,9]]){box(x,1.3,z,.35,2.6,.35,wood);bush(x,3.2,z,1.4);bush(x+.8,2.8,z+.4,.9);bush(x+2,.3,z+1,.6)}
+// outer district
+for(const z of[-47.5,17])box(0,.01,z,96,.02,6,asphalt,false);
+for(const x of[-47,47])box(x,.01,-16,5,.02,96,asphalt,false);
+[[-36,4.5,teal],[-21,8,brick],[-5,5,plaster],[11,10,brick2],[27,6,teal],[40,7,plaster]].forEach(([x,h,m])=>building(x,-56,9,h,8,m));
+[[-34,6,brick],[-18,4,plaster],[2,7.5,teal],[20,5,brick2],[36,9,brick]].forEach(([x,h,m])=>building(x,24,9,h,8,m));
+for(const x of[-40,40]){building(x,-32,8,6,9,x<0?brick2:teal);building(x,-8,8,8.5,9,x<0?plaster:brick)}
+for(let x=-30;x<=30;x+=2.6){box(x,3.2,-36,.18,.18,3,metal);for(const z of[-37.5,-34.5])box(x,1.6,z,.18,3.2,.18,metal)}
+for(let i=0;i<70;i++){const a=i*2.4,d=76+i*7%24,x=Math.cos(a)*d,z=-16+Math.sin(a)*d;box(x,1.3,z,.35,2.6,.35,wood);bush(x,3.2,z,1.5);bush(x+1.6,.3,z+1,.7)}
 box(-9,1,-7.5,.12,2,.12,metal);box(-9,2.1,-7.5,.9,.6,.08,warm);
 // fur strands and leathery skin
 function fur(){
@@ -156,7 +165,12 @@ function makeHand(side){
   return{g,side,fingers,thumb,tj:digit(thumb,[.068,.052],[.04,.033,.025]),arm,curl:.3,open:0,down:false,try:false,grab:null};
 }
 // local accounts: many per browser, one per tab
-const KEY='parkour.accounts',COSMETICS={}; // id -> {category, unlock}
+const KEY='parkour.accounts',COSMETICS={rainbow:{category:'body',unlock:['kornthecreator','kornthecrator','zmyslon']},crown:{category:'head',unlock:['kornthecreator','kornthecrator']}};
+const has=(id,n)=>COSMETICS[id].unlock.includes(String(n).toLowerCase());
+function style(n,rb,col,f,sk,b){
+  if(rb===true&&has('rainbow',n)){f.color.setHSL(Date.now()/5000%1,.85,.25);sk.color.copy(f.color)}else{f.color.copy(lin(col));sk.color.copy(f.color)}
+  b.getObjectByName('crown').visible=has('crown',n);
+}
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 let db=read()||{version:1,accounts:{}},me=null,unlock=null;
 function save(){if(!me)return;db=read()||db;db.accounts[me.id]=me;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
@@ -178,6 +192,10 @@ for(const s of[-1,1]){
   mesh(rounded(.025,.025,.02),new THREE.MeshStandardMaterial({color:0,roughness:.15}),body).position.set(s*.065,.025,-.16);
   const leg=mesh(capsule(.12,.09,.12),furMat,body);leg.position.set(s*.19,-.63,0);leg.rotation.x=-Math.PI/2;
 }
+const gold=new THREE.MeshStandardMaterial({color:lin('#ffc83d'),emissive:lin('#4a3000'),metalness:.5,roughness:.3,side:THREE.DoubleSide});
+const crown=new THREE.Group();crown.name='crown';crown.position.set(0,.2,.03);crown.visible=false;body.add(crown);
+mesh(new THREE.CylinderGeometry(.115,.11,.06,24,1,true),gold,crown);
+for(let i=0;i<6;i++)mesh(new THREE.ConeGeometry(.028,.09,8),gold,crown).position.set(Math.cos(i*1.047)*.11,.07,Math.sin(i*1.047)*.11);
 if(THREE.Reflector){
   const mirror=new THREE.Reflector(new THREE.PlaneGeometry(2.24,2.12),{textureWidth:1024,textureHeight:1024});
   mirror.position.set(-7.38,1.25,-.6);mirror.rotation.y=Math.PI/2;scene.add(mirror);
@@ -207,6 +225,7 @@ const dirFor=(h,m=mouse)=>{const k=Math.tan(cam.fov*Math.PI/360);return V((m.x+h
 function collide(){
   let ground=0;
   for(const b of solids){
+    if(pos.x<b.min.x-RAD||pos.x>b.max.x+RAD||pos.z<b.min.z-RAD||pos.z>b.max.z+RAD)continue;
     const q=pos.clone().clamp(b.min,b.max),n=pos.clone().sub(q),l=n.length();
     if(l>=RAD||l<1e-6)continue;
     n.divideScalar(l);
@@ -284,6 +303,8 @@ function pose(h,near,k){
     h.thumb.rotation.y=h.side*(h.down?.25:.75+h.open);h.tj.forEach(j=>j.rotation.x=-h.curl*.65);
 }
 function draw(dt){
+  if(me)style(me.name,me.equipped&&me.equipped.rainbow,me.colour,furMat,skin,body);
+  sun.position.set(pos.x+15,pos.y+28,pos.z-22);sun.target.position.copy(pos);
   cam.position.copy(pos).add(eye);fill.position.copy(cam.position);body.position.copy(cam.position);body.rotation.y=yaw;
   const k=1-Math.exp(-22*dt);
   for(const h of hands){
@@ -310,7 +331,7 @@ let free=false,everLocked=false;
 function start(){mouse.set(0,-.3);prev.copy(mouse);pause(false);el.style.cursor=free?'crosshair':'none'}
 // if the browser refuses the lock, fall back to the normal cursor and say so
 function noLock(){if(everLocked||free)return;free=true;document.getElementById('tip').textContent='Mouse lock is blocked here, so the normal cursor is used. LMB/RMB fist, A/D turn, W/S flip';start()}
-document.getElementById('play').onclick=e=>{rename();if(!me)return say('Choose a username first');e.target.blur();e.target.textContent='Resume';if(free)return start();try{const p=el.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(x){noLock()}};
+document.getElementById('play').onclick=async e=>{if(!await auth())return;say('');e.target.blur();e.target.textContent='Resume';if(free)return start();try{const p=el.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(x){noLock()}};
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===el){everLocked=true;start()}else pause(true)});
 document.addEventListener('pointerlockerror',noLock);
 addEventListener('mousemove',e=>{
@@ -325,17 +346,36 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code===
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>pause(true));
 const $=id=>document.getElementById(id),say=t=>{$('status').textContent=t};
-function list(){$('acc').replaceChildren(new Option('New account',''),...Object.values(db.accounts).map(a=>new Option(a.name,a.id)));$('acc').value=me?me.id:''}
+function list(){$('acc').replaceChildren(new Option('New account',''),...Object.values(db.accounts).map(a=>new Option(a.name,a.id)));$('acc').value=me?me.id:'';$('rbl').hidden=!(me&&has('rainbow',me.name));$('rb').checked=!!(me&&me.equipped&&me.equipped.rainbow)}
 async function use(a){
   if(unlock){unlock();unlock=null}
   if(a&&!await claim(a.id)){say(a.name+' is open in another tab');a=null}
-  me=a;$('name').value=a?a.name:'';if(a){paint(a.colour);try{sessionStorage.setItem(KEY,a.id);localStorage.setItem(KEY+'.last',a.id)}catch(e){}}list();
+  me=a;ok=null;$('pass').value='';$('name').value=a?a.name:'';if(a){paint(a.colour);try{sessionStorage.setItem(KEY,a.id);localStorage.setItem(KEY+'.last',a.id)}catch(e){}}list();
 }
 function rename(){
   const n=$('name').value.trim();if(!n)return;
-  if(me)me.name=n;else{me={id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),name:n,colour:localStorage.getItem('colour')||'#35303a',owned:[],equipped:{},settings:{}};const id=me.id;claim(id);paint(me.colour)}
+  const low=n.toLowerCase();if(Object.hasOwn(RES,low)&&verified!==low)return;
+  if(me){if(!me.hash||ok===me.id)me.name=n}else{me={id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),name:n,colour:localStorage.getItem('colour')||'#35303a',owned:[],equipped:{},settings:{}};const id=me.id;claim(id);paint(me.colour)}
   save();list();try{sessionStorage.setItem(KEY,me.id);localStorage.setItem(KEY+'.last',me.id)}catch(e){}
 }
+// reserved names always need their own password
+const RES={kornthecreator:'613f24fbc16d1924f24714b85b355ec317210d02df19bda2d1027c2e65ff80bc',kornthecrator:'cda256c8e986dfc59d76dbb62dc14262e9d1d8152549968578e51a35692e5608',zmyslon:'ce08a32c265e73d655367dce827d727f8ba8452128705fd38996d624fab85603'};
+let ok=null,verified='';
+async function hash(t){
+  if(crypto.subtle)return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0);
+}
+// first password entered for an account becomes its password
+async function auth(){
+  const key=$('name').value.trim().toLowerCase(),own=Object.hasOwn(RES,key),p=$('pass').value;
+  if(own){if(await hash(key+':'+p)!==RES[key]){say('Wrong password');return false}verified=key}
+  rename();if(!me){say('Choose a username first');return false}
+  const a=me;if(p.length<4){say('Enter a password (4 or more characters)');return false}
+  const h=await hash(a.id+p);if(a!==me)return false;
+  if(!own&&a.hash&&a.hash!==h){say('Wrong password');return false}
+  a.hash=h;ok=a.id;rename();return true;
+}
+$('rb').onchange=()=>{if(me){me.equipped=me.equipped||{};me.equipped.rainbow=$('rb').checked;save()}};
 $('name').onchange=rename;$('acc').onchange=()=>use(db.accounts[$('acc').value]||null);
 let start0=null;try{start0=sessionStorage.getItem(KEY)||localStorage.getItem(KEY+'.last')}catch(e){}
 use(db.accounts[start0]||null);
@@ -407,20 +447,20 @@ function animate(a,dt){
   a.b.position.lerp(V(...d.p.slice(0,3)),k);a.y+=Math.atan2(Math.sin(d.y-a.y),Math.cos(d.y-a.y))*k;
   a.b.rotation.y=a.y;const q=a.b.quaternion;
   a.hs.forEach((h,i)=>{h.g.position.lerp(V(...d.h[i].slice(0,3)),k);h.g.quaternion.copy(q);h.g.rotateX(.4);h.g.rotateZ(-h.side*.12);h.g.updateMatrixWorld();h.down=!!d.h[i][3];pose(h,false,k);shapeArm(h,q,a.b.position)});
-  const col=/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#35303a';a.f.color.copy(lin(col));a.sk.color.copy(lin(col));
+  style(d.n,d.rb,/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#35303a',a.f,a.sk,a.b);
   const name=String(d.n).slice(0,16);
   if(name!==a.label){a.label=name;const g=a.cv.getContext('2d');g.clearRect(0,0,256,64);g.font='bold 36px sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#000';g.fillStyle='#fff';g.strokeText(name,128,44,250);g.fillText(name,128,44,250);a.tex.needsUpdate=true}
 }
 function net(t,dt){
   if(!lobby)return;
-  if(t-sent>60){sent=t;lobby.presence({n:me.name,c:me.colour,p:pos.clone().add(eye).toArray(),y:yaw,h:hands.map(h=>[...h.g.position.toArray(),h.down?1:0])}).catch(()=>{})}
+  if(t-sent>60){sent=t;lobby.presence({n:me.name,rb:!!(me.equipped&&me.equipped.rainbow),c:me.colour,p:pos.clone().add(eye).toArray(),y:yaw,h:hands.map(h=>[...h.g.position.toArray(),h.down?1:0])}).catch(()=>{})}
   others.forEach(a=>animate(a,dt));
 }
 async function leave(){const l=lobby;lobby=null;others.forEach(drop);others.clear();say('Solo');if(l)await l.leave().catch(()=>{})}
 $('leave').onclick=leave;
 $('join').onclick=async()=>{
-  rename();const code=$('code').value.toLowerCase().replace(/[^a-z0-9_.-]/g,'');$('code').value=code;
-  if(!me)return say('Choose a username first');if(!code)return say('Type a lobby code');if(joining)return;joining=true;
+  const code=$('code').value.toLowerCase().replace(/[^a-z0-9_.-]/g,'');$('code').value=code;
+  if(!await auth())return;if(!code)return say('Type a lobby code');if(joining)return;joining=true;
   say('Connecting…');
   try{
     const room=await rooms;if(!room)return say('Multiplayer is unavailable in this view');
